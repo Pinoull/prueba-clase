@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="es">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Postulaciones a cursos</title>
+    <style>
+      body { margin: 0; font-family: Arial, Helvetica, sans-serif; background: #f4f6f8; color: #1f2933; }
+      main { max-width: 720px; margin: 0 auto; padding: 24px; }
+      form { display: flex; flex-direction: column; gap: 6px; padding: 16px; background: #fff; border: 1px solid #d9dee3; border-radius: 8px; }
+      input { padding: 8px; border: 1px solid #b8c2cc; border-radius: 6px; }
+      button { margin-top: 8px; padding: 8px 12px; border: 0; border-radius: 6px; background: #1f4e79; color: #fff; cursor: pointer; }
+      .mensaje { min-height: 20px; margin: 12px 0; font-weight: bold; }
+      .mensaje-error { color: #b42318; }
+      .mensaje-exito { color: #1b7a43; }
+      table { width: 100%; border-collapse: collapse; background: #fff; }
+      th, td { padding: 8px; border-bottom: 1px solid #d9dee3; text-align: left; font-size: 14px; }
+    </style>
+  </head>
+  <body>
+    <main>
+      <h1>Postulaciones a cursos</h1>
+
+      <section>
+        <h2>Nueva postulación</h2>
+        <form id="formulario">
+          <label for="nombre">Nombre</label>
+          <input id="nombre" name="nombre" type="text" />
+
+          <label for="rut">RUT</label>
+          <input id="rut" name="rut" type="text" placeholder="12.345.678-9" />
+
+          <label for="curso">Curso</label>
+          <input id="curso" name="curso" type="text" />
+
+          <!-- TODO (tarea): agrega aquí el campo "Correo" (label + input id="correo") -->
+
+          <button type="submit">Enviar postulación</button>
+        </form>
+        <p id="mensaje" class="mensaje"></p>
+      </section>
+
+      <section>
+        <h2>Postulaciones recibidas</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nombre</th>
+              <th>RUT</th>
+              <th>Curso</th>
+              <!-- TODO (tarea): agrega aquí la columna "Correo" -->
+              <th>Estado</th>
+            </tr>
+          </thead>
+          <tbody id="listado"></tbody>
+        </table>
+      </section>
+    </main>
+
+    <script>
+      const formulario = document.getElementById("formulario");
+      const mensaje = document.getElementById("mensaje");
+      const listado = document.getElementById("listado");
+
+      function mostrarMensaje(texto, tipo) {
+        mensaje.textContent = texto;
+        mensaje.className = "mensaje " + (tipo === "error" ? "mensaje-error" : "mensaje-exito");
+      }
+
+      // GET /api/postulaciones → dibuja la tabla
+      async function cargarPostulaciones() {
+        const respuesta = await fetch("/api/postulaciones");
+        const postulaciones = await respuesta.json();
+        listado.innerHTML = "";
+        for (const p of postulaciones) {
+          const fila = document.createElement("tr");
+          // TODO (tarea): agrega p.correo a las celdas de la fila
+          const celdas = [p.id, p.nombre, p.rut, p.curso, p.estado];
+          for (const valor of celdas) {
+            const celda = document.createElement("td");
+            celda.textContent = valor;
+            fila.appendChild(celda);
+          }
+          listado.appendChild(fila);
+        }
+      }
+
+      // Validación mínima en el navegador antes de enviar
+      function validarEnPantalla(datos) {
+        if (!datos.nombre) return "Escribe el nombre";
+        if (!datos.rut) return "Escribe el RUT";
+        if (!datos.curso) return "Escribe el curso";
+        return null;
+      }
+
+      // POST /api/postulaciones con el formulario en JSON
+      formulario.addEventListener("submit", async (evento) => {
+        evento.preventDefault(); // evita que la página se recargue
+
+        const datos = {
+          nombre: document.getElementById("nombre").value.trim(),
+          rut: document.getElementById("rut").value.trim(),
+          curso: document.getElementById("curso").value.trim(),
+          // TODO (tarea): agrega aquí el correo escrito en el formulario
+        };
+
+        const errorPantalla = validarEnPantalla(datos);
+        if (errorPantalla) {
+          mostrarMensaje(errorPantalla, "error");
+          return;
+        }
+
+        const respuesta = await fetch("/api/postulaciones", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(datos),
+        });
+        const resultado = await respuesta.json();
+
+        if (!respuesta.ok) {
+          mostrarMensaje("Error " + respuesta.status + ": " + resultado.error, "error");
+          return;
+        }
+
+        mostrarMensaje("Postulación " + resultado.id + " guardada con estado " + resultado.estado, "exito");
+        formulario.reset();
+        await cargarPostulaciones();
+      });
+
+      cargarPostulaciones();
+    </script>
+  </body>
+</html>
