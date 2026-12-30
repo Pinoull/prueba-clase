@@ -4,7 +4,11 @@
 // Abre la página con: node servidor-estatico.js  →  http://localhost:5500
 
 // Componente: una función que devuelve JSX.
+
+const {useState} = React;
+
 function App() {
+  const [filtro, setFiltro] = useState("todas")
   return (
     <main className="contenedor">
       <header className="encabezado">
