@@ -1,0 +1,71 @@
+/* Clase 6 · Estilos mínimos de la mini app */
+
+body {
+  margin: 0;
+  font-family: Arial, Helvetica, sans-serif;
+  background-color: #f4f6f8;
+  color: #1f2933;
+}
+
+.contenedor {
+  max-width: 720px;
+  margin: 0 auto;
+  padding: 24px;
+}
+
+.encabezado {
+  margin-bottom: 16px;
+}
+
+.encabezado h1 {
+  margin: 0 0 4px 0;
+}
+
+.listado h2 {
+  font-size: 18px;
+}
+
+/* TODO (Ejercicio 2): agrega estilos para .tarjeta */
+
+.tarjetas { 
+  list-style: none; 
+  padding: 0; 
+  margin: 0;
+}
+
+.tarjeta {
+  display: flex;              
+  justify-content: space-between; 
+  align-items: center;        
+  margin-bottom: 12px;        
+  padding: 12px 16px;         
+  background-color: #ffffff;  
+  border: 1px solid #d9dee3;  
+  border-radius: 8px;         
+}
+
+.badge{
+    padding: 6px 10px;
+    border-radius:8px;
+    font-weight: bold;
+
+}
+
+.badge-aprobada{
+  background-color:#02721c;
+}
+
+.badge-rechazada{
+  background-color:#b30808;
+}
+
+.badge-pendiente{
+  background-color:#c0c017;
+}
+
+
+
+
+/* TODO (Ejercicio 5): agrega estilos para .badge, .badge-aprobada, .badge-pendiente y .badge-rechazada */
+
+/* TODO (Ejercicio 6): agrega estilos para .filtros y .filtro-activo */
